@@ -10,6 +10,11 @@
 (when (file-exists-p custom-file)
   (load custom-file))
 
+;; Treat files under these paths as trusted so Flymake/eglot backends
+;; are allowed to run. Directory entries must end with a slash;
+;; they match every file beneath them.
+(setq trusted-content '("~/Projects/"))
+
 ;;; Code:
 ;;; ============================================================
 ;;; 1. PACKAGE BOOTSTRAP  (built-in package.el + use-package)
@@ -68,27 +73,13 @@
 (setq use-package-always-ensure t)  ;; Auto-install packages
 
 ;; Theme Starts ==
-;;(use-package doom-themes)
-;;(load-theme 'doom-one t)
-;; (use-package catppuccin-theme)
-;; (setq catppuccin-flavor 'mocha) ; or 'frappe  'latte, 'macchiato, or 'mocha
-;; (load-theme 'catppuccin t)
-
-;; (with-eval-after-load 'catppuccin-theme
-;;   (set-face-attribute 'font-lock-comment-face nil
-;;                       :foreground "#A6ADC8"
-;;                       :slant 'italic)
-
-;;   (set-face-attribute 'font-lock-comment-delimiter-face nil
-;;                       :foreground "#9399B2"
-;;                       :slant 'italic))
-
+(use-package batppuccin)
 (load-theme 'batppuccin-mocha)
 
-(defvar my/doom-one-current 'dark
-  "Current doom-one theme variant.")
+(defvar my/theme-current 'dark
+  "Current theme variant.")
 ;; (load-theme 'doom-gruvbox-light t)
-;; (defvar my/doom-one-current 'light
+;; (defvar my/theme-current 'light
 ;;   "Current doom-one theme variant.")
 
 ;; (defun my/apply-comment-color ()
@@ -96,24 +87,23 @@
 ;;                       :foreground "coral1"))
 ;; (add-hook 'after-load-theme-hook #'my/apply-comment-color)
 
-(defun my/toggle-doom-one ()
-  "Toggle between doom-one and doom-one-light."
+(defun my/toggle-theme ()
+  "Toggle between dark and light."
   (interactive)
   ;; disable all active themes first
   (mapc #'disable-theme custom-enabled-themes)
 
-  (if (eq my/doom-one-current 'dark)
+  (if (eq my/theme-current 'dark)
       (progn
-        (load-theme 'doom-gruvbox-light t)
-        (setq my/doom-one-current 'light))
+	(load-theme 'batppuccin-latte t)
+        (setq my/theme-current 'light))
     (progn
-      ;;(load-theme 'doom-one t)
       ;;(my/apply-comment-color)
-      (load-theme 'catppuccin t)
-      (setq my/doom-one-current 'dark))))
+      (load-theme 'batppuccin-mocha t)
+      (setq my/theme-current 'dark))))
 
-(global-set-key (kbd "<f8>") #'my/toggle-doom-one)
-(setq my/doom-one-current 'dark)
+(global-set-key (kbd "<f8>") #'my/toggle-theme)
+(setq my/theme-current 'dark)
 ;; Apply once on startup
 ;;(my/apply-comment-color)
 
@@ -163,10 +153,10 @@
 (defun my-apply-highlights ()
   "This will add specific colors to different developer tags."
   (font-lock-add-keywords nil
-    '(("\\<\\(FIXME\\|XXX\\|DOUBT\\|TESTING\\|BUG\\|error\\):" 1 '(:foreground "#FF3131" :weight bold) t)
-      ("\\<\\(WARN\\|warn\\):"        1 '(:foreground "yellow" :weight bold) t)
-      ("\\<\\(TODO\\|FIX\\|FIXED\\|BUG_FIX\\):"        1 '(:foreground "green" :weight bold) t)
-      ("\\<\\(NOTE\\|INFO\\|info\\):"        1 '(:foreground "cyan" :weight bold) t))))
+			  '(("\\<\\(FIXME\\|XXX\\|DOUBT\\|TESTING\\|BUG\\|error\\):" 1 '(:foreground "#FF3131" :weight bold) t)
+			    ("\\<\\(WARN\\|warn\\):"        1 '(:foreground "yellow" :weight bold) t)
+			    ("\\<\\(TODO\\|FIX\\|FIXED\\|BUG_FIX\\):"        1 '(:foreground "green" :weight bold) t)
+			    ("\\<\\(NOTE\\|INFO\\|info\\):"        1 '(:foreground "cyan" :weight bold) t))))
 
 ;; 3. Activate for C, C++, and Perl
 (add-hook 'c-mode-hook     'my-apply-highlights)
@@ -203,6 +193,29 @@
 (add-hook 'c-mode-hook 'eglot-ensure)
 (add-hook 'c++-mode-hook 'eglot-ensure)
 (add-hook 'c-mode-common-hook #'eglot-ensure)
+
+;; --- Eglot + clangd: LLVM style, formatted on save ---
+
+;; clangd uses .clang-format if the project has one. --fallback-style
+;; applies only when none is found. (LLVM is clangd's default anyway;
+;; this just pins it explicitly.)
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '((c-mode c++-mode) . ("clangd" "--fallback-style=LLVM"))))
+
+(defun my/eglot-format-on-save ()
+  "Format the buffer through the LSP server before saving."
+  (when (eglot-managed-p)
+    (eglot-format-buffer)))
+
+(defun my/setup-c-format-on-save ()
+  "Start Eglot and enable format-on-save, buffer-locally."
+  (eglot-ensure)
+  (add-hook 'before-save-hook #'my/eglot-format-on-save nil t))
+
+(add-hook 'c-mode-hook   #'my/setup-c-format-on-save)
+(add-hook 'c++-mode-hook #'my/setup-c-format-on-save)
+;; ---
 
 ;; Ignore clangd's semantic tokens; CC Mode font-lock does the coloring.
 ;; clangd marks inactive #if/#ifdef regions as "comment" semantic tokens,
@@ -242,9 +255,9 @@
   :ensure nil
   :hook (prog-mode . flymake-mode)
   :bind (:map flymake-mode-map
-         ("M-n"   . flymake-goto-next-error)
-         ("M-p"   . flymake-goto-prev-error)
-         ("C-c e" . flymake-show-buffer-diagnostics)))
+              ("M-n"   . flymake-goto-next-error)
+              ("M-p"   . flymake-goto-prev-error)
+              ("C-c e" . flymake-show-buffer-diagnostics)))
 
 ;;Show diagnostics as symbols in the left margin instead of the fringe.
 (setq flymake-indicator-type 'margins)
@@ -316,7 +329,7 @@
 ;; ==========================================
 
 (use-package doxymacs
-  :ensure nil
+  :ensure t
 
   ;; Enable Doxymacs automatically in C/C++ buffers.
   :hook (c-mode-common-hook . doxymacs-mode)
@@ -332,5 +345,6 @@
               ("C-c d m" . doxymacs-insert-blank-multiline-comment)
               ("C-c d s" . doxymacs-insert-blank-singleline-comment)
               ("C-c d @" . doxymacs-insert-grouping-comments)))
+
 
 ;;; init.el ends here
