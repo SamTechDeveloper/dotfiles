@@ -119,17 +119,34 @@
                     :weight 'normal)
 (set-fontset-font t 'symbol "JetBrainsMono Nerd Font" nil 'append)
 
+(use-package nerd-icons
+  :ensure t)
 
-;; (use-package doom-modeline
-;;   :ensure t
-;;   :hook (after-init . doom-modeline-mode)
-;;   :config
-;;   (setq doom-modeline-buffer-file-name-style 'buffer-name)
-;;   (setq doom-modeline-modal-modern-icon t)
-;;   (setq doom-modeline-lsp t)          ;; show lsp/eglot status
-;;   (setq doom-modeline-lsp-icon t)
-;;   (setq doom-modeline-checker-simple-format nil)  ;; show warning/error counts
-;;   (setq doom-modeline-display-misc-in-all-mode-lines t))
+(use-package doom-modeline
+  :ensure t
+  :hook (after-init . doom-modeline-mode)
+
+  :custom
+  ;; LSP/Eglot segment: shows server state and a connected indicator.
+  (doom-modeline-lsp t)
+  ;; Show the LSP state as an icon instead of text.
+  (doom-modeline-lsp-icon nil)
+  ;; Line:column in the modeline (column is 1-based, not 0-based).
+  (doom-modeline-column-zero-based nil)
+  ;; Show file encoding (UTF-8 / LF) at the right.
+  (doom-modeline-buffer-encoding t)
+  ;; Icons for major mode and buffer state.
+  (doom-modeline-major-mode-icon t)
+  ;; Hide minor-mode lighters to keep the line short.
+  (doom-modeline-minor-modes nil)
+  ;; Max characters of the git branch name.
+  (doom-modeline-vcs-max-length 20)
+  ;; Show only the buffer/file name instead of the full path.
+  (doom-modeline-buffer-file-name-style 'buffer-name)
+  ;; Modern modal-state icon.
+  (doom-modeline-modal-modern-icon t)
+  ;; Display misc information on all mode lines.
+  (doom-modeline-display-misc-in-all-mode-lines t))
 
 (add-to-list 'auto-mode-alist '("\\.service\\'" . systemd-mode))
 (add-to-list 'auto-mode-alist '("\\.socket\\'"  . systemd-mode))
@@ -182,6 +199,7 @@
 (scroll-bar-mode -1)
 (show-paren-mode 1)
 (column-number-mode 1)
+(setq mode-line-compact 'long) ; Emacs 28+: collapse spacing when the window is narrow
 ;;Restore old mouse select behaviour
 (xterm-mouse-mode -1)
 
@@ -193,29 +211,6 @@
 (add-hook 'c-mode-hook 'eglot-ensure)
 (add-hook 'c++-mode-hook 'eglot-ensure)
 (add-hook 'c-mode-common-hook #'eglot-ensure)
-
-;; --- Eglot + clangd: LLVM style, formatted on save ---
-
-;; clangd uses .clang-format if the project has one. --fallback-style
-;; applies only when none is found. (LLVM is clangd's default anyway;
-;; this just pins it explicitly.)
-(with-eval-after-load 'eglot
-  (add-to-list 'eglot-server-programs
-               '((c-mode c++-mode) . ("clangd" "--fallback-style=LLVM"))))
-
-(defun my/eglot-format-on-save ()
-  "Format the buffer through the LSP server before saving."
-  (when (eglot-managed-p)
-    (eglot-format-buffer)))
-
-(defun my/setup-c-format-on-save ()
-  "Start Eglot and enable format-on-save, buffer-locally."
-  (eglot-ensure)
-  (add-hook 'before-save-hook #'my/eglot-format-on-save nil t))
-
-(add-hook 'c-mode-hook   #'my/setup-c-format-on-save)
-(add-hook 'c++-mode-hook #'my/setup-c-format-on-save)
-;; ---
 
 ;; Ignore clangd's semantic tokens; CC Mode font-lock does the coloring.
 ;; clangd marks inactive #if/#ifdef regions as "comment" semantic tokens,
