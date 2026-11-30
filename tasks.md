@@ -368,3 +368,50 @@
 - Changed profitability check to 1 Rs to reduce loss on reversal.
 
 ---
+# 30NOV2026:
+## Chanakya Mom Development till now:
+### 30OCT2026:
+- Fixed chanakya mom compilation issues in makefile, object targets, flags, and code errors for both mono and single binary version for nse/bse fcast.
+- Checked calloc/posix_memalign issue and researched for correct approach for creating this_db_map for memory efficiency. Discussed with Ketan and Raj.
+- Fixed missing includes in files after fixing delete for old object files in makefile.
+- Working to solve bse single binary issue after making changes for segment wise map, thread and making changes as per _INDIVIDUAL_MUL flag.
+### 20NOV2026:
+- Finished thread and single process changes for Mom nse multicast setup.
+- Started testing for single process for ncm and nfo data using pcap.
+- Fixed decoding errors and lookup segfaults. Fixed code for all transcodes.
+- Fixed decoding for NFO data after checking with document. Fixed pointer increments.
+- Working to add pointer increment code in else conditions of invalid tokens for all transcodes.
+- Working to fix single process binary makefile so that its not dependent on mono compilation object files.
+
+---
+# 23NOV2026:
+## Chanakya MOM:
+- Tested working of single multicast binaries for ncm and nfo.
+- Fixed seg fault issues due to pointer increments.
+- Tested working of monolith version for ncm and nfo data and fixed lookup issues.
+- Fixed lookup seg fault issues and SIGKILL seg fault issues due to low memory.
+- Fixed decoding issues due to presence of static variables inside interpret and read udp functions due to which values were getting overwritten.
+- Tested in debug to verify values.
+- Created Makefile for single multicast binary.
+
+# 26NOV2026:
+## Chanakya MOM:
+- Tested nse multicast with flags enabled/disabled for ncm/nfo.
+- Started making changes in bse multicast for using thread context.
+- Made changes to add bcm/bfo global ctx and thread.
+- Made changes in multicast file to add ctx allocations and initialize ctx values.
+
+---
+# 27NOV2026:
+## Chanakya MOM:
+- Started making changes for multithread for BSE NFCAST component.
+- Added ctx and thread globals in new global file for bcm and bfo.
+- Started making changes in bse multicast file to use ctx.
+- Added ctx initialization and prepare db map changes.
+
+---
+# 30NOV2026:
+## Chanakya MOM:
+- Made changes to fix errors after removing globals and added use of ctx variables for server and ports.
+- Changed IN_LEN to IN_LEN_BSE to solve already defined issue due to presence in NSE multicast header.
+## Searched for old mcx setup with rms value as per lot size trading unit.
