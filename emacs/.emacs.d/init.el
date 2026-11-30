@@ -181,6 +181,7 @@
 (add-hook 'cperl-mode-hook 'my-apply-highlights)
 (add-hook 'perl-mode-hook  'my-apply-highlights)
 
+(defvar treesit-font-lock-level)
 (setq treesit-font-lock-level 4)
 
 (defun insert-current-date ()
@@ -202,6 +203,7 @@
 (setq mode-line-compact 'long) ; Emacs 28+: collapse spacing when the window is narrow
 ;;Restore old mouse select behaviour
 (xterm-mouse-mode -1)
+(add-hook 'prog-mode-hook #'hs-minor-mode)
 
 ;; ----------------------------
 ;; Eglot + clangd
@@ -300,7 +302,24 @@
 (use-package expand-region
   :bind ("C-=" . er/expand-region))
 
-(use-package markdown-mode)
+;; --- Markdown support ---
+(defvar markdown-command)
+(defvar markdown-fontify-code-blocks-natively)
+(defvar markdown-hide-markup)
+(use-package markdown-mode
+  :ensure t                                  ; auto-install from MELPA if missing
+  :mode (("\\.md\\'"       . gfm-mode)       ; GitHub-flavored mode for .md files
+         ("\\.markdown\\'" . markdown-mode))
+  :init
+  ;; Program used to turn Markdown into HTML for preview/export.
+  ;; "--from=gfm" makes pandoc parse GitHub-flavored Markdown.
+  (setq markdown-command "pandoc --from=gfm --to=html5")
+  :config
+  ;; Syntax-highlight fenced code blocks using each language's own major mode.
+  (setq markdown-fontify-code-blocks-natively t)
+  ;; Show bold/italic/link text without the surrounding markup characters.
+  (setq markdown-hide-markup t))
+
 (use-package rainbow-mode
   :ensure t
   :hook ((css-mode html-mode web-mode prog-mode conf-mode)  . rainbow-mode))
@@ -310,6 +329,7 @@
 
 (use-package polymode)
 
+(declare-function xclip-mode "xclip")
 (use-package xclip
   :ensure t
   :config
@@ -322,7 +342,7 @@
 ;; ==========================================
 ;; Doxymacs - Doxygen integration
 ;; ==========================================
-
+(defvar c-mode-base-map)
 (use-package doxymacs
   :ensure t
 

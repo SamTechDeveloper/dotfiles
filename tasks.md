@@ -368,14 +368,17 @@
 - Changed profitability check to 1 Rs to reduce loss on reversal.
 
 ---
-# 30NOV2026:
+# 30OCT2026:
 ## Chanakya Mom Development till now:
 ### 30OCT2026:
 - Fixed chanakya mom compilation issues in makefile, object targets, flags, and code errors for both mono and single binary version for nse/bse fcast.
 - Checked calloc/posix_memalign issue and researched for correct approach for creating this_db_map for memory efficiency. Discussed with Ketan and Raj.
 - Fixed missing includes in files after fixing delete for old object files in makefile.
 - Working to solve bse single binary issue after making changes for segment wise map, thread and making changes as per _INDIVIDUAL_MUL flag.
-### 20NOV2026:
+
+---
+# 20NOV2026:
+## Chanakya Mom Development till now:
 - Finished thread and single process changes for Mom nse multicast setup.
 - Started testing for single process for ncm and nfo data using pcap.
 - Fixed decoding errors and lookup segfaults. Fixed code for all transcodes.
@@ -413,5 +416,7 @@
 # 30NOV2026:
 ## Chanakya MOM:
 - Made changes to fix errors after removing globals and added use of ctx variables for server and ports.
-- Changed IN_LEN to IN_LEN_BSE to solve already defined issue due to presence in NSE multicast header.
+- Changed IN_LEN to IN_LEN_BSE to solve already defined issue due to presence in NSE multicast header.o
 ## Searched for old mcx setup with rms value as per lot size trading unit.
+
+
