@@ -214,17 +214,25 @@
 (add-hook 'c++-mode-hook 'eglot-ensure)
 (add-hook 'c-mode-common-hook #'eglot-ensure)
 
-;; Ignore clangd's semantic tokens; CC Mode font-lock does the coloring.
-;; clangd marks inactive #if/#ifdef regions as "comment" semantic tokens,
-;; which eglot paints with eglot-semantic-comment.
 (with-eval-after-load 'eglot
-  (add-to-list 'eglot-ignored-server-capabilities
-               :semanticTokensProvider))
+  ;; Semantic tokens: CC Mode font-lock does the coloring.
+  ;; On-type formatting: stops clangd reformatting code on RET.
+  (setq eglot-ignored-server-capabilities
+        '(:semanticTokensProvider
+          :documentOnTypeFormattingProvider)))
+
+;; ;; Ignore clangd's semantic tokens; CC Mode font-lock does the coloring.
+;; ;; clangd marks inactive #if/#ifdef regions as "comment" semantic tokens,
+;; ;; which eglot paints with eglot-semantic-comment.
+;; (with-eval-after-load 'eglot
+;;   (add-to-list 'eglot-ignored-server-capabilities
+;;                :semanticTokensProvider))
 
 (setq eglot-inlay-hints-mode nil)
 (add-hook 'eglot-managed-mode-hook
           (lambda ()
             (eglot-inlay-hints-mode -1)))
+
 (setq eglot-stay-out-of '(imenu))
 
 ;; Always visit files by their real (symlink-resolved) path so clangd's
