@@ -109,6 +109,10 @@
 
 ;; Theme Ends ==
 
+;; ----- Appearance -----
+;; Make vertical window separators look nicer in terminal Emacs
+(set-display-table-slot standard-display-table 'vertical-border (make-glyph-code ?│))
+
 ;;=========================
 ;;Font Configuration
 ;;=========================
@@ -369,5 +373,59 @@
               ("C-c d s" . doxymacs-insert-blank-singleline-comment)
               ("C-c d @" . doxymacs-insert-grouping-comments)))
 
+;; Org mode configuration
+(use-package org
+  :custom
+  ;; Edit settings
+  (org-auto-align-tags nil)
+  (org-tags-column 0)
+  (org-catch-invisible-edits 'show-and-error)
+  (org-special-ctrl-a/e t)
+  (org-insert-heading-respect-content t)
+
+  ;; Styling: hide markup, render entities, folded-heading ellipsis
+  (org-hide-emphasis-markers t)
+  (org-pretty-entities t)
+  (org-agenda-tags-column 0)
+  (org-ellipsis "…"))
+
+;; Heading bullets, checkboxes, tables, etc.
+(use-package org-modern
+  :ensure t
+  :after org
+  :custom
+  ;; Glyph pairs per heading level: (folded . unfolded).
+  ;; Using circles for both removes the arrow look.
+  (org-modern-fold-stars '(("●" . "●") ("○" . "○") ("◆" . "◆") ("◇" . "◇")))
+  :hook (org-mode . org-modern-mode))
+
+(with-eval-after-load 'org (global-org-modern-mode))
+
+;; Add frame borders and window dividers
+(modify-all-frames-parameters
+ '((right-divider-width . 40)
+   (internal-border-width . 40)))
+(dolist (face '(window-divider
+                window-divider-first-pixel
+                window-divider-last-pixel))
+  (face-spec-reset-face face)
+  (set-face-foreground face (face-attribute 'default :background)))
+(set-face-background 'fringe (face-attribute 'default :background))
+
+(setq
+ ;; Edit settings
+ org-auto-align-tags nil
+ org-tags-column 0
+ org-fold-catch-invisible-edits 'show-and-error
+ org-special-ctrl-a/e t
+ org-insert-heading-respect-content t
+
+ ;; Org styling, hide markup etc.
+ org-hide-emphasis-markers t
+ org-pretty-entities t
+ org-agenda-tags-column 0
+ org-ellipsis "…")
+
+(global-org-modern-mode)
 
 ;;; init.el ends here
