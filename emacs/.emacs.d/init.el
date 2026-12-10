@@ -330,8 +330,35 @@
   ;; Syntax-highlight fenced code blocks using each language's own major mode.
   (setq markdown-fontify-code-blocks-natively t)
   ;; Show bold/italic/link text without the surrounding markup characters.
-  (setq markdown-hide-markup t))
+  (setq markdown-hide-markup t)
+  (setq markdown-xhtml-header-content
+      "<style>
+         table {
+           border-collapse: collapse;
+           margin: 1em 0;
+         }
+         th, td {
+           border: 1px solid #888;
+           padding: 6px 12px;
+         }
+         th {
+           background-color: rgba(128, 128, 128, 0.15);
+         }
+       </style>"))
 
+(defvar shr-table-horizontal-line)
+(defvar shr-table-vertical-line)
+(defvar shr-table-corner)
+(with-eval-after-load 'shr
+  (setq shr-table-horizontal-line ?─
+        shr-table-vertical-line ?│
+        shr-table-corner ?┼))
+
+;; Browser settings for markdown and all others.
+(setq browse-url-browser-function 'browse-url-generic
+      browse-url-generic-program "brave-browser")
+
+;; ---
 (use-package rainbow-mode
   :ensure t
   :hook ((css-mode html-mode web-mode prog-mode conf-mode)  . rainbow-mode))
