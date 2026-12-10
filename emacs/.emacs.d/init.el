@@ -349,10 +349,34 @@
 (defvar shr-table-horizontal-line)
 (defvar shr-table-vertical-line)
 (defvar shr-table-corner)
+;; ASCII table borders. These come from the primary monospace font, so
+;; their pixel widths match the text and the columns stay aligned.
+;; (Replaces the earlier ─ │ ┼ settings.)
+;; (setq shr-table-horizontal-line ?-
+;;       shr-table-vertical-line   ?|
+;;       shr-table-corner          ?+)
+;; Force shr to render with your fixed-pitch font only. Pixel alignment
+;; then degenerates into plain character alignment.
+;; WARNING: this is global, so eww and every other shr-based buffer
+;; are affected too.
+;; (setq shr-use-fonts nil)
+
 (with-eval-after-load 'shr
   (setq shr-table-horizontal-line ?─
         shr-table-vertical-line ?│
         shr-table-corner ?┼))
+
+;; Local copy of water.css, stored next to init.el.
+(defconst my/water-css-url
+  (concat "file://" (expand-file-name "water.css" user-emacs-directory))
+  "N:file:// URL of the local water.css stylesheet.")
+
+;; markdown-preview (C-c C-c p) exports an HTML file and opens it via file://,
+;; so a file:// stylesheet link works.
+(setq markdown-css-paths (list my/water-css-url))
+
+;; markdown-preview-mode (live, in browser) serves the page over http://localhost.
+(setq markdown-preview-stylesheets (list my/water-css-url))
 
 ;; Browser settings for markdown and all others.
 (setq browse-url-browser-function 'browse-url-generic
