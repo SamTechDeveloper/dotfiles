@@ -16,9 +16,7 @@
 (setq trusted-content '("~/Projects/"))
 
 ;;; Code:
-;;; ============================================================
-;;; 1. PACKAGE BOOTSTRAP  (built-in package.el + use-package)
-;;; ============================================================
+;;===== 1. PACKAGE BOOTSTRAP  (built-in package.el + use-package) =====
 
 (require 'package)
 (setq package-archives
@@ -35,9 +33,7 @@
 (require 'use-package)
 (setq use-package-always-ensure t)
 
-;;; ============================================================
-;;; 2. STARTUP PERFORMANCE
-;;; ============================================================
+;;======================= 2. STARTUP PERFORMANCE ======================
 
 ;; Raise GC threshold while loading, restore to sane value after
 (setq gc-cons-threshold most-positive-fixnum)
@@ -49,9 +45,7 @@
 ;; Bigger subprocess reads — clangd sends large JSON payloads
 (setq read-process-output-max (* 4 1024 1024))
 
-;;; ============================================================
-;;; 3. CORE SETTINGS
-;;; ============================================================
+;;========================== 3. CORE SETTINGS =========================
 (add-to-list 'file-coding-system-alist
              '("\\(^\\|/\\)[^./]+\\'" . utf-8))
 (set-language-environment "UTF-8")
@@ -72,7 +66,7 @@
 (require 'use-package)
 (setq use-package-always-ensure t)  ;; Auto-install packages
 
-;; Theme Starts ==
+;;============================ Theme Starts ===========================
 (use-package batppuccin)
 (load-theme 'batppuccin-mocha)
 
@@ -109,13 +103,7 @@
 
 ;; Theme Ends ==
 
-;; ----- Appearance -----
-;; Make vertical window separators look nicer in terminal Emacs
-(set-display-table-slot standard-display-table 'vertical-border (make-glyph-code ?│))
-
-;;=========================
-;;Font Configuration
-;;=========================
+;;========================= Font Configuration ========================
 (add-to-list 'default-frame-alist
              '(font . "JetBrainsMono Nerd Font-14"))
 (set-face-attribute 'default nil
@@ -152,6 +140,18 @@
   ;; Display misc information on all mode lines.
   (doom-modeline-display-misc-in-all-mode-lines t))
 
+;; ----- Appearance -----
+;; Make vertical window separators look nicer in terminal Emacs
+(set-display-table-slot standard-display-table 'vertical-border (make-glyph-code ?│))
+
+;;============================= Dashboard =============================
+;; use-package with package.el:
+(use-package dashboard
+  :ensure t
+  :config
+  (dashboard-setup-startup-hook))
+;;---
+
 (add-to-list 'auto-mode-alist '("\\.service\\'" . systemd-mode))
 (add-to-list 'auto-mode-alist '("\\.socket\\'"  . systemd-mode))
 (add-to-list 'auto-mode-alist '("\\.timer\\'"   . systemd-mode))
@@ -160,7 +160,7 @@
 
 ;;Custom moved to custom.el
 
-;; 1. File Type Associations
+;;===================== 1. File Type Associations =====================
 (add-to-list 'auto-mode-alist '("\\.h\\'"   . c++-mode))
 (add-to-list 'auto-mode-alist '("\\.hpp\\'" . c++-mode))
 (add-to-list 'auto-mode-alist '("\\.cgi\\'" . cperl-mode))
@@ -170,21 +170,10 @@
 (add-to-list 'auto-mode-alist '("\\.cgi\\'" . web-mode))
 (add-to-list 'auto-mode-alist '("/Makefile[^/]*\\'" . makefile-mode))
 
-;; 2. Multicolored Highlight Function
-(defun my-apply-highlights ()
-  "This will add specific colors to different developer tags."
-  (font-lock-add-keywords nil
-			  '(("\\<\\(FIXME\\|XXX\\|DOUBT\\|TESTING\\|BUG\\|error\\):" 1 '(:foreground "#FF3131" :weight bold) t)
-			    ("\\<\\(WARN\\|warn\\):"        1 '(:foreground "yellow" :weight bold) t)
-			    ("\\<\\(TODO\\|FIX\\|FIXED\\|BUG_FIX\\):"        1 '(:foreground "green" :weight bold) t)
-			    ("\\<\\(NOTE\\|INFO\\|info\\):"        1 '(:foreground "cyan" :weight bold) t))))
-
-;; 3. Activate for C, C++, and Perl
-(add-hook 'c-mode-hook     'my-apply-highlights)
-(add-hook 'c++-mode-hook   'my-apply-highlights)
-(add-hook 'cperl-mode-hook 'my-apply-highlights)
-(add-hook 'perl-mode-hook  'my-apply-highlights)
-
+;; Emacs uses Tree-sitter for syntax parsing and syntax highlighting
+;; in supported programming languages.  treesit-font-lock-level
+;; determines how much syntactic information Tree-sitter uses for
+;; fontification.
 (defvar treesit-font-lock-level)
 (setq treesit-font-lock-level 4)
 
@@ -193,11 +182,8 @@
   (interactive)
   (insert (upcase(format-time-string "%d%b%Y"))))
 
-;;; Minimal C/C++ terminal setup for Emacs 29.3
 
-;; ----------------------------
-;; Basic UI cleanup
-;; ----------------------------
+;;========================== Basic UI cleanup =========================
 (setq inhibit-startup-screen t)
 (menu-bar-mode -1)
 (tool-bar-mode -1)
@@ -209,9 +195,8 @@
 (xterm-mouse-mode -1)
 (add-hook 'prog-mode-hook #'hs-minor-mode)
 
-;; ----------------------------
-;; Eglot + clangd
-;; ----------------------------
+
+;;=========================== Eglot + clangd ==========================
 (require 'eglot)
 (add-to-list 'eglot-server-programs '((c++-mode c-mode) "clangd"))
 (add-hook 'c-mode-hook 'eglot-ensure)
@@ -225,13 +210,6 @@
         '(:semanticTokensProvider
           :documentOnTypeFormattingProvider)))
 
-;; ;; Ignore clangd's semantic tokens; CC Mode font-lock does the coloring.
-;; ;; clangd marks inactive #if/#ifdef regions as "comment" semantic tokens,
-;; ;; which eglot paints with eglot-semantic-comment.
-;; (with-eval-after-load 'eglot
-;;   (add-to-list 'eglot-ignored-server-capabilities
-;;                :semanticTokensProvider))
-
 (setq eglot-inlay-hints-mode nil)
 (add-hook 'eglot-managed-mode-hook
           (lambda ()
@@ -243,21 +221,17 @@
 ;; paths match the entries in compile_commands.json.
 (setq find-file-visit-truename t)
 
-;; ----------------------------
-;; Company mode
-;; ----------------------------
+;;============================ Company mode ===========================
 (use-package company)
 (add-hook 'after-init-hook 'global-company-mode)
 
-;; ----------------------------
-;; Navigation (definition)
-;; ----------------------------
+
+;;====================== Navigation (definition) ======================
 (global-set-key (kbd "M-.") #'xref-find-definitions)
 (global-set-key (kbd "M-,") #'xref-go-back)
 
-;;; ============================================================
-;;; 11. FLYMAKE  (built-in; eglot feeds it diagnostics)
-;;; ============================================================
+
+;;======== 11. FLYMAKE  (built-in; eglot feeds it diagnostics) ========
 ;;(use-package flymake)
 
 (use-package flymake
@@ -274,9 +248,8 @@
 ;;   :custom
 ;;   (flymake-fringe-indicator-position 'right-fringe))
 
-;; ----------------------------
-;; Clean Eldoc (no minibuffer resizing)
-;; ----------------------------
+
+;;================ Clean Eldoc (no minibuffer resizing) ===============
 (setq eldoc-echo-area-use-multiline-p nil)
 (setq eldoc-idle-delay 2)
 (setq max-mini-window-height 10)
@@ -287,10 +260,7 @@
 
 ;;; End of minimal config
 
-
-;;; ============================================================
-;;; 15. QUALITY OF LIFE
-;;; ============================================================
+;;======================== 15. QUALITY OF LIFE ========================
 
 ;; (use-package rainbow-delimiters
 ;;   :hook (prog-mode . rainbow-delimiters-mode))
@@ -299,12 +269,18 @@
   :hook (prog-mode . hl-todo-mode)
   :custom
   (hl-todo-keyword-faces
-   '(("TODO"  . "#ff9900")
-     ("FIXME" . "#ff4444")
-     ("CASE"  . "#ff4444")
-     ("HACK"  . "#cc44ff")
-     ("NOTE"  . "#44aaff")
-     ("PERF"  . "#00cc88"))))
+   '(
+     ("TODO"		.	"#ff9900")
+     ("WARNING"		.	"#ff9900")
+     ("WARN\\|warn"	.	"#ff9900")
+     ("FIXME\\|fixme"	.	"#ff4444")
+     ("CASE"		.	"#ff4444")
+     ("ERROR\\|error"	.	"#ff4444")
+     ("HACK\\|hack"	.	"#cc44ff")
+     ("NOTE\\|note"	.	"#44aaff")
+     ("PERF"		.	"#00cc88")
+     ("FIX\\|FIXED"	.	"#00cc88")
+     )))
 
 (use-package avy
   :bind
@@ -314,7 +290,7 @@
 (use-package expand-region
   :bind ("C-=" . er/expand-region))
 
-;; --- Markdown support ---
+;;========================== Markdown support =========================
 (defvar markdown-command)
 (defvar markdown-fontify-code-blocks-natively)
 (defvar markdown-hide-markup)
@@ -383,28 +359,33 @@
       browse-url-generic-program "brave-browser")
 
 ;; ---
+
+;;======================== Color code highlight =======================
 (use-package rainbow-mode
   :ensure t
   :hook ((css-mode html-mode web-mode prog-mode conf-mode)  . rainbow-mode))
 
+;;================================ Git ================================
 (use-package git)
 (use-package git-gutter)
 
+;;======= Use different modes in html files like js, css or perl ======
 (use-package polymode)
 
+;;=========== Copy to system clipboard with emacs shortcuts ===========
 (declare-function xclip-mode "xclip")
 (use-package xclip
   :ensure t
   :config
   (xclip-mode 1)) ; Forces terminal Emacs to pipe M-w directly to your OS clipboard
 
+;;================= Create single line comment banner =================
 (use-package banner-comment
   :commands (banner-comment)
   :bind ("C-c h" . banner-comment))
 
-;; ==========================================
-;; Doxymacs - Doxygen integration
-;; ==========================================
+
+;;=================== Doxymacs - Doxygen integration ==================
 (defvar c-mode-base-map)
 (use-package doxymacs
   :ensure t
@@ -424,59 +405,54 @@
               ("C-c d s" . doxymacs-insert-blank-singleline-comment)
               ("C-c d @" . doxymacs-insert-grouping-comments)))
 
-;; Org mode configuration
+;;======================= Org mode configuration ======================
+;; Core Org-mode (built-in)
 (use-package org
+  :ensure nil
+  :bind (("C-c a" . org-agenda)
+         ("C-c c" . org-capture)
+         ("C-c l" . org-store-link))
   :custom
-  ;; Edit settings
-  (org-auto-align-tags nil)
-  (org-tags-column 0)
-  (org-catch-invisible-edits 'show-and-error)
-  (org-special-ctrl-a/e t)
-  (org-insert-heading-respect-content t)
+  ;; Directory & Agenda
+  (org-directory "~/org")
+  (org-agenda-files '("~/org/inbox.org" "~/org/tasks.org"))
+  (org-agenda-window-setup 'current-window)
 
-  ;; Styling: hide markup, render entities, folded-heading ellipsis
+  ;; Clean Editing & Display
+  (org-startup-indented t)
   (org-hide-emphasis-markers t)
-  (org-pretty-entities t)
-  (org-agenda-tags-column 0)
-  (org-ellipsis "…"))
+  (org-ellipsis " ▾")
+  (org-return-follows-link t)
+  (org-src-fontify-natively t)
+  (org-log-done 'time) ; Record CLOSED timestamp on completion
 
-;; Heading bullets, checkboxes, tables, etc.
+  ;; Professional Workflow States
+  (org-todo-keywords
+   '((sequence "TODO(t)" "NEXT(n)" "WAITING(w@/!)" "|" "DONE(d)" "CANCELED(c@)")))
+
+  ;; Fast Capture Templates
+  (org-capture-templates
+   '(("t" "Task" entry (file "~/org/inbox.org")
+      "* TODO %?\n  %i\n  %a")
+     ("n" "Note" entry (file "~/org/notes.org")
+      "* %? :note:\n  %U\n  %i")))
+
+  ;; Refiling (Move items from inbox.org -> tasks.org up to 2 levels deep)
+  (org-refile-targets '(("~/org/tasks.org" :maxlevel . 2)))
+  (org-outline-path-complete-in-steps nil)
+  (org-refile-use-outline-path 'file))
+
+;; Modern Circle Glyphs, Checkboxes, Tags, Tables & Agenda Styling
 (use-package org-modern
   :ensure t
-  :after org
   :custom
-  ;; Glyph pairs per heading level: (folded . unfolded).
-  ;; Using circles for both removes the arrow look.
-  (org-modern-fold-stars '(("●" . "●") ("○" . "○") ("◆" . "◆") ("◇" . "◇")))
-  :hook (org-mode . org-modern-mode))
-
-(with-eval-after-load 'org (global-org-modern-mode))
-
-;; Add frame borders and window dividers
-(modify-all-frames-parameters
- '((right-divider-width . 40)
-   (internal-border-width . 40)))
-(dolist (face '(window-divider
-                window-divider-first-pixel
-                window-divider-last-pixel))
-  (face-spec-reset-face face)
-  (set-face-foreground face (face-attribute 'default :background)))
-(set-face-background 'fringe (face-attribute 'default :background))
-
-(setq
- ;; Edit settings
- org-auto-align-tags nil
- org-tags-column 0
- org-fold-catch-invisible-edits 'show-and-error
- org-special-ctrl-a/e t
- org-insert-heading-respect-content t
-
- ;; Org styling, hide markup etc.
- org-hide-emphasis-markers t
- org-pretty-entities t
- org-agenda-tags-column 0
- org-ellipsis "…")
-
-(global-org-modern-mode)
+  (org-modern-star 'replace)
+;; Optional: override the default "◉○◈◇✳" if you want strictly circles
+  (org-modern-replace-stars "◉○●◈◇✳◦") ; Level 1-4: filled/empty circles
+  (org-modern-hide-stars 'leading)
+  (org-modern-todo t)
+  (org-modern-checkbox '((?X . "󰄲") (?- . "󰡖") (?\s . "󰄱"))) ; Delete this line if not using a Nerd Font
+  :config
+  (global-org-modern-mode 1))
 
 ;;; init.el ends here
