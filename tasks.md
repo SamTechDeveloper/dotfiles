@@ -419,4 +419,66 @@
 - Changed IN_LEN to IN_LEN_BSE to solve already defined issue due to presence in NSE multicast header.o
 ## Searched for old mcx setup with rms value as per lot size trading unit.
 
+---
+# 01DEC2026:
+## Chanakya MOM:
+- Worked to fix issues in compilation for fcast context header and includes in tbt files.
+- Searched for all include levels and reason for undefined errors in tbt code.
+- Made changes to move get scrip lookup code in nse and bse multicast reader code to fcast context header file.
+- Made changes in code to use proper includes.
 
+---
+# 02DEC2026:
+## Chanakya MOM:
+- Worked to fix issues in compilation for fcast context header and includes in tbt files.
+- Searched for all include levels and reason for undefined errors in tbt code.
+- Made changes to move get scrip lookup code in nse and bse multicast reader code to fcast context header file.
+- Made changes in code to use proper includes.
+
+---
+# 04DEC2026:
+## MTS BFO 3L and BOX OTM changes:
+- Added new flag for SECOND_LEG_OTM_PRICE_IS_ZERO
+- Added checks for invalid price bot stop.
+- Added flag updates in current wind rate calculations while setting second order price.
+- Made changes in both 3L Generic and Box strategies wind phase and trade handler.
+- Confimed changes with Pravin.
+
+---
+# 05DEC2026:
+## MTS BFO Mock IOC order testing
+
+---
+# 07DEC2026:
+## MTS BFO OTM-Zero Changes Testing:
+- Tested for bidding orders in combinations of zero price OTM option second leg with Mahesh sir for BOX and 3L strategies.
+## Chanakya MOM BSE NFCAST Changes:
+-
+
+---
+# 14DEC2026:
+## Chanakya MOM code reading:
+- Started reading from cmd start in bot managment in bot-interface.c
+- Checked cmd parsing functions and macros for key/value parsing.
+- Checked Krishna sir's query regarding changing calloc of order bucket to static array.
+- Checked code to find new implementation of orders_placed array -> found market state struct bot_market_state_t which has order_t *orders and bot_param has bot_market_state_t *ncm/*nfo/etc...
+-
+
+---
+# 15DEC2026:
+## Chanakya MOM new changes:
+- NCM/NFO market rms value is in rupees or paise ??? for other market its in paise ( _s * 100)
+- ctx->download_q_length = 5000000; //SG:FIXME: rewrite already set above nse-confirmation.c : 396
+- seg->max_securities    = MAX_NCM_SECURITIES; //SG:FIXME: from fcast ??? bot-interface-ncm.c : 60
+- bot_interface_t *gl_ncm_fcast_bot_list[MAX_NCM_SECURITIES][MAX_BOT_PER_SCRIP] = {{NULL}};
+  Type: `bot_interface_t *[50000][25] (aka struct bot_interface_s *[50000][25])` 
+  Value = `{{0}}` 
+  should we calloc this ? Krishna sir said to check this_db_map of tbt.
+- Claude : - Bots are called in slot order, on the TBT reader thread, so a slow bot delays the next packet. (This can cause problem for NFO order book updates)
+
+---
+# 16DEC2026:
+## Chanakya MOM:
+- Checked tbt and bot lock mechanism. Lock check is in bot.
+- Asked claude to explain in which case tbt will wait for on_tbt_tick to finish and will it cause delay in processing new packets.
+-

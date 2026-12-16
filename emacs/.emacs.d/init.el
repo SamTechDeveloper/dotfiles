@@ -251,7 +251,7 @@
 
 ;;================ Clean Eldoc (no minibuffer resizing) ===============
 (setq eldoc-echo-area-use-multiline-p nil)
-(setq eldoc-idle-delay 2)
+(setq eldoc-idle-delay 1)
 (setq max-mini-window-height 10)
 (global-eldoc-mode 1)
 
@@ -278,6 +278,7 @@
      ("ERROR\\|error"	.	"#ff4444")
      ("HACK\\|hack"	.	"#cc44ff")
      ("NOTE\\|note"	.	"#44aaff")
+     ("IMP"	        .	"#44aaff")
      ("PERF"		.	"#00cc88")
      ("FIX\\|FIXED"	.	"#00cc88")
      )))
@@ -415,7 +416,9 @@
   :custom
   ;; Directory & Agenda
   (org-directory "~/org")
-  (org-agenda-files '("~/org/inbox.org" "~/org/tasks.org"))
+  (org-agenda-files '("~/org/inbox.org"
+		      "~/org/tasks.org"
+		      "~/org/projects.org"))
   (org-agenda-window-setup 'current-window)
 
   ;; Clean Editing & Display
@@ -441,6 +444,11 @@
   (org-refile-targets '(("~/org/tasks.org" :maxlevel . 2)))
   (org-outline-path-complete-in-steps nil)
   (org-refile-use-outline-path 'file))
+
+(setq org-log-into-drawer t)
+(setq org-log-done 'time)
+(setq org-log-reschedule 'time)
+(setq org-log-redeadline 'time)
 
 ;; Modern Circle Glyphs, Checkboxes, Tags, Tables & Agenda Styling
 (use-package org-modern
