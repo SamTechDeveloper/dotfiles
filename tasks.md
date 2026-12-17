@@ -481,4 +481,15 @@
 ## Chanakya MOM:
 - Checked tbt and bot lock mechanism. Lock check is in bot.
 - Asked claude to explain in which case tbt will wait for on_tbt_tick to finish and will it cause delay in processing new packets.
--
+- Checked how this_db_map_t of tbt is implemented and how list is created for bots and used for tbt data.
+- Checked tbt code to see if lock exists then asked claude to explain about tbt handler for loop for on_tbt_tick that until its finished feed-parser wont process new data.
+- Read explanation from claude about bot_place_order function for placing orders to exchange explain the check and RMS checks.
+- Created TODO list to keep track of project specific tasks.
+
+---
+# 17DEV2026:
+## Chanakya MOM:
+- Checked new code sent by Krishna sir.
+- Checked rms code and bot place order code part to understand working.
+- Read more about usage of bot_segment_t segment_master_t bot_interface_t how they are linked and how are they used from system boot to bot (Surya) start and later order placing.
+- 
