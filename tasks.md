@@ -492,4 +492,15 @@
 - Checked new code sent by Krishna sir.
 - Checked rms code and bot place order code part to understand working.
 - Read more about usage of bot_segment_t segment_master_t bot_interface_t how they are linked and how are they used from system boot to bot (Surya) start and later order placing.
+- Discussed with Krishna sir regarding rms security wise limit changes.
+- Discussed with claude regarding usage in bot paths for segment master and bot segment.
+
+---
+# 18DEC2026:
+## Chanakya MOM:
+- Going through system boot code again to understand the flow.
+- Checked rms loading part where we load it directly if "boot" or after "download".
+- Checked working of setting flags and loading of rms and asked explanation from claude.
+- Checked flow of rms from loading to setting for a bot and use it.
+- Read about c builtin atomics __atomic_load_n and store used to get lock and update values.
 - 

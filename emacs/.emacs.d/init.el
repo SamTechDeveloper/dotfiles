@@ -150,6 +150,10 @@
   :ensure t
   :config
   (dashboard-setup-startup-hook))
+;; Set the title
+(setq dashboard-banner-logo-title "I am the OS Now !!!")
+;; Set the banner
+(setq dashboard-startup-banner 'logo-ansi-truecolor)
 ;;---
 
 (add-to-list 'auto-mode-alist '("\\.service\\'" . systemd-mode))
