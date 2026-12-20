@@ -1,8 +1,16 @@
 ;;; package -- Summary ;; -*- lexical-binding: t; -*-
+;; Suppress only missing lexical-binding cookie warnings.
+(add-to-list 'warning-suppress-types
+             '(files missing-lexbind-cookie))
 ;;; Commentary:
 ;;
 ;;; Author: Sameer Ghanekar
 ;;
+
+;; Identify the current Emacs instance type.
+;; Use this variable for Daemon-specific configuration.
+(defvar my/emacs-daemon-p (daemonp)
+  "Non-nil when Emacs is running as a daemon.")
 
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 
@@ -113,11 +121,13 @@
 
 (use-package nerd-icons
   :ensure t)
+(use-package nerd-icons-dired
+  :hook
+  (dired-mode . nerd-icons-dired-mode))
 
 (use-package doom-modeline
   :ensure t
   :hook (after-init . doom-modeline-mode)
-
   :custom
   ;; LSP/Eglot segment: shows server state and a connected indicator.
   (doom-modeline-lsp t)
@@ -150,10 +160,19 @@
   :ensure t
   :config
   (dashboard-setup-startup-hook))
+
+(setq dashboard-display-icons-p t)     ; display icons on both GUI and terminal
+(setq dashboard-icon-type 'nerd-icons) ; use `nerd-icons' package
+(setq dashboard-set-heading-icons t)
+(setq dashboard-set-file-icons t)
 ;; Set the title
-(setq dashboard-banner-logo-title "I am the OS Now !!!")
+(setq dashboard-banner-logo-title "I am the OS now !!!")
 ;; Set the banner
-(setq dashboard-startup-banner 'logo-ansi-truecolor)
+(setq dashboard-startup-banner 'logo)
+;; Emacs Daemon configuration
+(when my/emacs-daemon-p
+  (setq initial-buffer-choice 'dashboard-open))
+;;(add-hook 'server-after-make-frame-hook 'dashboard-open)
 ;;---
 
 (add-to-list 'auto-mode-alist '("\\.service\\'" . systemd-mode))
