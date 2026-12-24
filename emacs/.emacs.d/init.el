@@ -172,7 +172,6 @@
 ;; Emacs Daemon configuration
 (when my/emacs-daemon-p
   (setq initial-buffer-choice 'dashboard-open))
-;;(add-hook 'server-after-make-frame-hook 'dashboard-open)
 ;;---
 
 (add-to-list 'auto-mode-alist '("\\.service\\'" . systemd-mode))
@@ -240,6 +239,13 @@
 
 (setq eglot-stay-out-of '(imenu))
 
+;; Bash LSP
+(add-to-list 'eglot-server-programs
+             '((sh-mode bash-ts-mode) . ("bash-language-server" "start")))
+;; Automatically start Eglot
+(add-hook 'sh-mode-hook 'eglot-ensure)
+(add-hook 'bash-ts-mode-hook 'eglot-ensure)
+
 ;; Always visit files by their real (symlink-resolved) path so clangd's
 ;; paths match the entries in compile_commands.json.
 (setq find-file-visit-truename t)
@@ -298,12 +304,14 @@
      ("WARN\\|warn"	.	"#ff9900")
      ("FIXME\\|fixme"	.	"#ff4444")
      ("CASE"		.	"#ff4444")
+     ("FAIL"		.	"#ff4444")
      ("ERROR\\|error"	.	"#ff4444")
      ("HACK\\|hack"	.	"#cc44ff")
      ("NOTE\\|note"	.	"#44aaff")
      ("IMP"	        .	"#44aaff")
      ("PERF"		.	"#00cc88")
      ("FIX\\|FIXED"	.	"#00cc88")
+     ("PASS"	        .	"#00cc88")
      )))
 
 (use-package avy
