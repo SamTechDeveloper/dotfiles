@@ -23,6 +23,9 @@
 ;; they match every file beneath them.
 (setq trusted-content '("~/Projects/"))
 
+;; A directory containing a file named .project is treated as a project root
+(setq project-vc-extra-root-markers '(".project"))
+
 ;;; Code:
 ;;===== 1. PACKAGE BOOTSTRAP  (built-in package.el + use-package) =====
 
