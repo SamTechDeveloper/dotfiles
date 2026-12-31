@@ -87,10 +87,15 @@
 ;; (defvar my/theme-current 'light
 ;;   "Current doom-one theme variant.")
 
-;; (defun my/apply-comment-color ()
-;;   (set-face-attribute 'font-lock-comment-face nil
-;;                       :foreground "coral1"))
-;; (add-hook 'after-load-theme-hook #'my/apply-comment-color)
+(defun my/apply-comment-color ()
+  (set-face-attribute 'font-lock-comment-face nil
+                      :foreground "#F38BA8")
+  (set-face-attribute 'font-lock-comment-delimiter-face
+		      nil :foreground "#F38BA8")
+  (set-face-attribute 'font-lock-doc-face nil
+		      :foreground "#F38BA8")
+)
+(add-hook 'after-load-theme-hook #'my/apply-comment-color)
 
 (defun my/toggle-theme ()
   "Toggle between dark and light."
@@ -110,7 +115,7 @@
 (global-set-key (kbd "<f8>") #'my/toggle-theme)
 (setq my/theme-current 'dark)
 ;; Apply once on startup
-;;(my/apply-comment-color)
+(my/apply-comment-color)
 
 ;; Theme Ends ==
 
@@ -219,7 +224,14 @@
 ;;Restore old mouse select behaviour
 (xterm-mouse-mode -1)
 (add-hook 'prog-mode-hook #'hs-minor-mode)
-
+(with-eval-after-load 'hideshow
+  (define-key hs-minor-mode-map
+    (kbd "C-c -")
+    #'hs-toggle-hiding))
+(setq hs-isearch-open t)        ;; Searching opens folded blocks
+(setq hs-hide-comments-when-hiding-all nil)
+;;Every file reopens at the last cursor position.
+(save-place-mode 1)
 
 ;;=========================== Eglot + clangd ==========================
 (require 'eglot)
@@ -261,7 +273,8 @@
 ;;====================== Navigation (definition) ======================
 (global-set-key (kbd "M-.") #'xref-find-definitions)
 (global-set-key (kbd "M-,") #'xref-go-back)
-
+;; ---------- xref ----------
+(setq xref-search-program 'ripgrep)
 
 ;;======== 11. FLYMAKE  (built-in; eglot feeds it diagnostics) ========
 ;;(use-package flymake)
